@@ -138,3 +138,35 @@ The target `zohar_archive` installs the release files into `build/release/packag
 | `licenses/` | The folders of `licenses/` with the license and notice texts of every component, and the index |
 
 The archive never holds game data. A test checks that: when Python is present, `ctest` writes the archive and runs `tools/ci/legal_scan.py archive` on it, which unpacks it and fails on any file that is not a release file, any disc data, any forbidden name, any network import, a missing license text, a library that belongs to no listed component, a run path that does not stay inside the archive, or a file that names a folder of the build machine. [Automated checks](checks.md) describes the scan.
+
+## Linux AppImage (x86-64)
+
+From the repository root on an x86-64 Linux host, run the following commands.
+The first command enables movie playback and can be skipped for a build without movies.
+
+```sh
+sh tools/build/build_ffmpeg.sh
+cmake --preset release
+cmake --build --preset release --target zohar_appimage
+```
+
+The target builds the release archive first, then packages the same staged files.
+It needs curl and GNU coreutils. On first use it downloads pinned versions of
+appimagetool and the Type 2 runtime from GitHub to the AppImage cache under
+`ZOHAR_DEP_CACHE` (by default `third_party/_cache/appimage/`). It checks both
+SHA-256 hashes on each build. Building works without FUSE.
+
+The executable and its checksum are in `build/release/package/`. To verify and
+run a build, substitute the project version for `<version>` below.
+
+```sh
+cd build/release/package
+image='zohar-<version>-linux-x86_64.AppImage'
+sha256sum --check "$image.sha256"
+"./$image"
+```
+
+On a machine without FUSE, use `"./$image" --appimage-extract-and-run`.
+The launcher uses the normal Linux data directory. No game data is included.
+To replace a bundled movie library, run `"./$image" --appimage-extract`,
+replace the library under `squashfs-root/usr/bin/lib/` and start `./squashfs-root/AppRun`.

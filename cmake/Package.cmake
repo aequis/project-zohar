@@ -155,3 +155,15 @@ foreach(_game x1 x2 x3)
         add_dependencies(zohar_archive zohar_${_game}_project_pack)
     endif()
 endforeach()
+
+# Use the same clean install tree as the archive, including optional movie libraries.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND _package_cpu STREQUAL "x86_64" AND NOT CMAKE_CROSSCOMPILING)
+    add_custom_target(zohar_appimage
+        COMMAND sh "${PROJECT_SOURCE_DIR}/tools/build/build_appimage.sh"
+                "${ZOHAR_PACKAGE_DIR}" "${ZOHAR_PACKAGE_NAME}" "${PROJECT_VERSION}" "${ZOHAR_DEP_CACHE}"
+        BYPRODUCTS "${ZOHAR_PACKAGE_DIR}/${ZOHAR_PACKAGE_NAME}.AppImage"
+                   "${ZOHAR_PACKAGE_DIR}/${ZOHAR_PACKAGE_NAME}.AppImage.sha256"
+        COMMENT "Packaging ${ZOHAR_PACKAGE_NAME}.AppImage"
+        USES_TERMINAL VERBATIM)
+    add_dependencies(zohar_appimage zohar_archive)
+endif()
